@@ -6,7 +6,6 @@ import { ChevronDown } from 'lucide-react';
 interface CategoryBarProps {
   onSelectCategory: (cat: ProductCategory | 'services' | 'all' | 'deals_offers') => void;
   selectedCategory: string;
-  onOpenAndroidAppModal?: () => void;
 }
 
 export const CategoryBar: React.FC<CategoryBarProps> = ({

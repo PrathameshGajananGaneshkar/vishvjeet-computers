@@ -13,11 +13,8 @@ import {
   X,
   Menu,
   ChevronDown,
-  Smartphone,
-  Download,
-  Sparkles,
-  Zap,
-  Crown
+  Crown,
+  Download
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -37,7 +34,6 @@ interface HeaderProps {
   onOpenServices: () => void;
   onOpenTrackOrder: () => void;
   onSelectProduct: (product: Product) => void;
-  onOpenAndroidAppModal?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -51,14 +47,14 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenServices,
   onOpenTrackOrder,
   onSelectProduct,
-  onOpenAndroidAppModal,
 }) => {
   const { language, setLanguage, t } = useLanguage();
   const { user, isAuthenticated, isAdmin, isOwner, role, logout } = useAuth();
   const { itemCount } = useCart();
   const { products, wishlist, currentPincode, setCurrentPincode, settings } = useStore();
-  const { isInstallable, isInstalled, install } = usePWAInstall();
+  const { isInstalled, isIOS, isInAppBrowser, install } = usePWAInstall();
 
+  const [installHint, setInstallHint] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [showAccountDropdown, setShowAccountDropdown] = useState(false);
@@ -153,19 +149,42 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="xs:hidden sm:hidden">Call</span>
             </a>
 
-            {isInstallable && !isInstalled && (
-              <button
-                onClick={async () => {
-                  const res = await install();
-                  if (res === 'unavailable' && onOpenAndroidAppModal) {
-                    onOpenAndroidAppModal();
-                  }
-                }}
-                className="flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-[10px] transition-colors shadow-xs cursor-pointer"
-              >
-                <Download className="w-3 h-3 shrink-0" />
-                <span>Install App</span>
-              </button>
+            {/* Temporary Install App button for client demo */}
+            {!isInstalled && (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const res = await install();
+                    if (res === 'unavailable') {
+                      const msg = isInAppBrowser
+                        ? 'Open link in Chrome → tap ⋮ → Install app'
+                        : isIOS
+                        ? 'Tap Share → Add to Home Screen'
+                        : 'Chrome menu (⋮) → Install app';
+                      setInstallHint(msg);
+                      setTimeout(() => setInstallHint(null), 5000);
+                    }
+                  }}
+                  className="flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-[10px] transition-colors shadow-xs cursor-pointer"
+                  title="Install App"
+                >
+                  <Download className="w-3 h-3 shrink-0" />
+                  <span>Install</span>
+                </button>
+                {installHint && (
+                  <div className="absolute right-0 top-full mt-1.5 w-52 bg-slate-900 text-white text-[10px] font-medium px-2.5 py-1.5 rounded-lg shadow-xl border border-slate-700 z-50 flex items-center justify-between gap-2">
+                    <span>{installHint}</span>
+                    <button
+                      type="button"
+                      onClick={() => setInstallHint(null)}
+                      className="text-slate-400 hover:text-white shrink-0"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
 
             <span className="hidden sm:inline text-blue-300">•</span>
@@ -452,20 +471,6 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   onClick={() => {
                     setShowMoreDropdown(false);
-                    if (onOpenAndroidAppModal) onOpenAndroidAppModal();
-                  }}
-                  className="w-full text-left px-4 py-2.5 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#2874f0] flex items-center gap-2.5"
-                >
-                  <Smartphone className="w-4 h-4 text-[#2874f0]" />
-                  <div>
-                    <div className="font-bold text-[#2874f0]">Play Store Android App</div>
-                    <div className="text-[10px] text-slate-400">APK, TWA & Play Store files</div>
-                  </div>
-                </button>
-
-                <button
-                  onClick={() => {
-                    setShowMoreDropdown(false);
                     onOpenTrackOrder();
                   }}
                   className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-blue-50 hover:text-[#2874f0] flex items-center gap-2.5"
@@ -648,31 +653,7 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             </div>
 
-            {/* Play Store App Banner in Mobile Menu */}
-            <div className="my-3 p-3 bg-blue-50 border border-blue-200 rounded-xl">
-              <div className="flex items-center gap-2 font-bold text-[#2874f0] text-xs">
-                <Smartphone className="w-4 h-4" />
-                <span>Google Play Store App</span>
-              </div>
-              <p className="text-[11px] text-slate-600 mt-1">
-                Install as Android App on your smartphone for faster shopping.
-              </p>
-              <button
-                onClick={async () => {
-                  setMobileMenuOpen(false);
-                  const outcome = await install();
-                  if (outcome === 'unavailable' && onOpenAndroidAppModal) {
-                    onOpenAndroidAppModal();
-                  }
-                }}
-                className="mt-2 w-full py-1.5 bg-[#2874f0] hover:bg-blue-600 text-white text-xs font-bold rounded-lg flex items-center justify-center gap-1.5"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>{isInstallable ? 'Install App on Phone Now' : 'Get Android APK / App'}</span>
-              </button>
-            </div>
-
-            <div className="py-2 space-y-1">
+            <div className="py-3 space-y-1">
               <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                 Categories
               </div>

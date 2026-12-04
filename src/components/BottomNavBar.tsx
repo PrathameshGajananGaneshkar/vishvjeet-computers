@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Grid, Wrench, ShoppingCart, User, Smartphone, Heart } from 'lucide-react';
+import { Home, Grid, Wrench, ShoppingCart, User } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ProductCategory } from '../types';
@@ -10,7 +10,6 @@ interface BottomNavBarProps {
   onOpenCart: () => void;
   onOpenAccount: () => void;
   onOpenServices: () => void;
-  onOpenAndroidModal: () => void;
 }
 
 export const BottomNavBar: React.FC<BottomNavBarProps> = ({
@@ -19,13 +18,12 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   onOpenCart,
   onOpenAccount,
   onOpenServices,
-  onOpenAndroidModal,
 }) => {
   const { itemCount } = useCart();
   const { language } = useLanguage();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-lg md:hidden grid grid-cols-6 items-center pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] px-0.5 text-[10px] font-semibold text-slate-600">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-lg md:hidden grid grid-cols-5 items-center pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] px-1 text-[10px] font-semibold text-slate-600">
       {/* 1. Home */}
       <button
         onClick={() => {
@@ -67,19 +65,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
         <span className="truncate max-w-full">{language === 'mr' ? 'रिपेअर' : 'Repair'}</span>
       </button>
 
-      {/* 4. Play Store App */}
-      <button
-        onClick={onOpenAndroidModal}
-        className="flex flex-col items-center gap-0.5 py-1 min-w-0 text-[#2874f0] hover:text-blue-700 transition-colors"
-      >
-        <div className="relative">
-          <Smartphone className="w-5 h-5 shrink-0" />
-          <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-yellow-400"></span>
-        </div>
-        <span className="truncate max-w-full">{language === 'mr' ? 'ॲप APK' : 'App'}</span>
-      </button>
-
-      {/* 5. Cart */}
+      {/* 4. Cart */}
       <button
         onClick={onOpenCart}
         className="relative flex flex-col items-center gap-0.5 py-1 min-w-0 text-slate-600 hover:text-[#2874f0] transition-colors"
