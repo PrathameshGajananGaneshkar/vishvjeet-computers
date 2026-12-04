@@ -113,12 +113,22 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        // Ensure client's official contact information is updated even if old settings were cached
+        const resolvedUpiId =
+          !parsed.upiId || parsed.upiId === '8956664295@okaxis'
+            ? 'vishwajit00@ybl'
+            : parsed.upiId;
+        const resolvedQr =
+          !parsed.qrCodeUrl || String(parsed.qrCodeUrl).includes('8956664295@okaxis')
+            ? `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=upi://pay?pa=${resolvedUpiId}&pn=Vishvjeet%20Computer&cu=INR`
+            : parsed.qrCodeUrl;
+        // Ensure client's official contact & UPI information is updated even if old settings were cached
         return {
           ...parsed,
           phone: '+91 89566 64295',
           whatsapp: '+918956664295',
           email: 'vishwajeetnanhai199@gmail.com',
+          upiId: resolvedUpiId,
+          qrCodeUrl: resolvedQr,
         };
       } catch {
         return initialStoreSettings;
@@ -192,13 +202,25 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     });
 
     const unsubSettings = subscribeToFirestoreSettings((cloudSettings) => {
-      setSettings((prev) => ({
-        ...prev,
-        ...cloudSettings,
-        phone: cloudSettings.phone || '+91 89566 64295',
-        whatsapp: cloudSettings.whatsapp || '+918956664295',
-        email: cloudSettings.email || 'vishwajeetnanhai199@gmail.com',
-      }));
+      setSettings((prev) => {
+        const nextUpiId =
+          !cloudSettings.upiId || cloudSettings.upiId === '8956664295@okaxis'
+            ? 'vishwajit00@ybl'
+            : cloudSettings.upiId;
+        const nextQr =
+          !cloudSettings.qrCodeUrl || String(cloudSettings.qrCodeUrl).includes('8956664295@okaxis')
+            ? `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=upi://pay?pa=${nextUpiId}&pn=Vishvjeet%20Computer&cu=INR`
+            : cloudSettings.qrCodeUrl;
+        return {
+          ...prev,
+          ...cloudSettings,
+          phone: cloudSettings.phone || '+91 89566 64295',
+          whatsapp: cloudSettings.whatsapp || '+918956664295',
+          email: cloudSettings.email || 'vishwajeetnanhai199@gmail.com',
+          upiId: nextUpiId,
+          qrCodeUrl: nextQr,
+        };
+      });
       if (Array.isArray(cloudSettings.deletedProductIds)) {
         const deletedSet = new Set(cloudSettings.deletedProductIds);
         setProducts((prev) => prev.filter((p) => !deletedSet.has(p.id)));
@@ -418,8 +440,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       ? `UTR${Math.floor(100000000000 + Math.random() * 900000000000)}`
       : undefined;
     const refundAmount = isPaid ? targetOrder.totalAmount : 0;
+    const activeUpiId = settings.upiId || 'vishwajit00@ybl';
     const refundMethod = isPaid
-      ? (refundMethodNote || (targetOrder.paymentMethod === 'upi' ? 'Direct UPI (Instant Bank Reversal to 8956664295@okaxis)' : 'Original Payment Source'))
+      ? (refundMethodNote || (targetOrder.paymentMethod === 'upi' ? `Direct UPI (Instant Bank Reversal to ${activeUpiId})` : 'Original Payment Source'))
       : 'Not Applicable (Cash on Delivery)';
 
     const cancellationTimelineEvent: OrderTimelineEvent = {

@@ -23,12 +23,24 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Require verified Phone Number OTP login OR verified Email login
+    function hasVerifiedEmail() {
+      return isSignedIn()
+        && ('email_verified' in request.auth.token)
+        && request.auth.token.email_verified == true
+        && ('email' in request.auth.token)
+        && request.auth.token.email is string;
+    }
+
+    function hasVerifiedPhone() {
+      return isSignedIn()
+        && ('phone_number' in request.auth.token)
+        && request.auth.token.phone_number is string
+        && request.auth.token.phone_number.size() > 0;
+    }
+
+    // Require verified Email login OR verified Phone Number OTP login
     function isVerifiedUser() {
-      return isSignedIn() && (
-        (request.auth.token.phone_number is string && request.auth.token.phone_number.size() > 0) ||
-        request.auth.token.email_verified == true
-      );
+      return hasVerifiedEmail() || hasVerifiedPhone();
     }
 
     function isOwner(userId) {
@@ -37,14 +49,14 @@ service cloud.firestore {
 
     function isAdmin() {
       return isSignedIn() && (
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
-        (request.auth.token.email_verified == true && request.auth.token.email == 'p.ganeshkar8788@gmail.com')
+        (hasVerifiedEmail() && request.auth.token.email == 'p.ganeshkar8788@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
 
     function isStoreOwner() {
       return isVerifiedUser() && (
-        (request.auth.token.email_verified == true && request.auth.token.email == 'vishwajeetnanhai199@gmail.com') ||
+        (hasVerifiedEmail() && request.auth.token.email == 'vishwajeetnanhai199@gmail.com') ||
         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'owner')
       );
@@ -226,10 +238,10 @@ service cloud.firestore {
         && incoming().uid == request.auth.uid
         && (
           incoming().role == 'customer' ||
-          (incoming().role == 'admin' && request.auth.token.email_verified == true && request.auth.token.email == 'p.ganeshkar8788@gmail.com') ||
-          (incoming().role == 'owner' && request.auth.token.email_verified == true && request.auth.token.email == 'vishwajeetnanhai199@gmail.com')
+          (incoming().role == 'admin' && hasVerifiedEmail() && request.auth.token.email == 'p.ganeshkar8788@gmail.com') ||
+          (incoming().role == 'owner' && hasVerifiedEmail() && request.auth.token.email == 'vishwajeetnanhai199@gmail.com')
         )
-        && (!(request.auth.token.phone_number is string) || incoming().phone == request.auth.token.phone_number)
+        && (!hasVerifiedPhone() || incoming().phone == request.auth.token.phone_number)
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
 
@@ -243,7 +255,7 @@ service cloud.firestore {
           (
             isOwner(userId)
             && incoming().role == existing().role
-            && (!(request.auth.token.phone_number is string) || incoming().phone == existing().phone)
+            && (!hasVerifiedPhone() || incoming().phone == existing().phone)
             && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'phone', 'savedPincode', 'addresses', 'updatedAt'])
           )
         );

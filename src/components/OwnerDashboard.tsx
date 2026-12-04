@@ -54,7 +54,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onClose }) => {
 
   // --- Payment Form State ---
   const [paymentForm, setPaymentForm] = useState({
-    upiId: settings.upiId || '8956664295@okaxis',
+    upiId: settings.upiId || 'vishwajit00@ybl',
     upiPayeeName: settings.upiPayeeName || 'Vishvjeet Computer',
     enableUpi: settings.enableUpi ?? true,
     enableCards: settings.enableCards ?? true,
@@ -62,7 +62,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onClose }) => {
     enableCod: settings.enableCod ?? true,
     razorpayKeyId: settings.razorpayKeyId || '',
     isRazorpayTestMode: settings.isRazorpayTestMode ?? true,
-    qrCodeUrl: settings.qrCodeUrl || 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=upi://pay?pa=8956664295@okaxis&pn=Vishvjeet%20Computer&cu=INR',
+    qrCodeUrl: settings.qrCodeUrl || 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=upi://pay?pa=vishwajit00@ybl&pn=Vishvjeet%20Computer&cu=INR',
     bankAccountName: settings.bankAccountName || 'Vishvjeet Computer Chikhli',
     bankAccountNumber: settings.bankAccountNumber || '392810485910',
     bankIfsc: settings.bankIfsc || 'SBIN0000348',
@@ -854,7 +854,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onClose }) => {
                       type="text"
                       value={paymentForm.upiId}
                       onChange={(e) => setPaymentForm({ ...paymentForm, upiId: e.target.value })}
-                      placeholder="e.g. 8956664295@okaxis"
+                      placeholder="e.g. vishwajit00@ybl"
                       className="w-full p-2.5 bg-white border border-slate-300 rounded-xl font-mono text-xs font-bold text-blue-900 outline-none focus:border-blue-600"
                     />
                     <span className="text-[10px] text-slate-500 mt-1 block">

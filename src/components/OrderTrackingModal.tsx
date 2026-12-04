@@ -262,7 +262,7 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
                           <span>100% Zero-Deduction Refund Guarantee</span>
                         </div>
                         <p className="text-[11px] text-emerald-800 leading-relaxed">
-                          Your full payment has been refunded to your original source (UPI: <strong>8956664295@okaxis</strong> or your source bank). Usually reflects immediately or within 15 minutes.
+                          Your full payment has been refunded to your original source (UPI: <strong>{settings.upiId || 'vishwajit00@ybl'}</strong> or your source bank). Usually reflects immediately or within 15 minutes.
                         </p>
                       </div>
 

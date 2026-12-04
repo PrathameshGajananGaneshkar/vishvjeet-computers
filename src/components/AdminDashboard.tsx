@@ -873,9 +873,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onViewI
                     <label className="font-bold text-slate-700 block mb-1">Merchant UPI ID (VPA)</label>
                     <input
                       type="text"
-                      value={settingsForm.upiId || '8956664295@okaxis'}
+                      value={settingsForm.upiId || 'vishwajit00@ybl'}
                       onChange={(e) => setSettingsForm({ ...settingsForm, upiId: e.target.value })}
-                      placeholder="e.g. 8956664295@okaxis"
+                      placeholder="e.g. vishwajit00@ybl"
                       className="w-full p-2.5 border border-slate-300 rounded-xl font-mono"
                     />
                   </div>

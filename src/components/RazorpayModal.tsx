@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import { formatINR } from '../utils/formatters';
+import { useStore } from '../context/StoreContext';
 
 interface RazorpayModalProps {
   isOpen: boolean;
@@ -42,10 +43,11 @@ export const RazorpayModal: React.FC<RazorpayModalProps> = ({
   onSuccess,
   onClose,
 }) => {
+  const { settings } = useStore();
   const [selectedMethod, setSelectedMethod] = useState<'upi' | 'card' | 'netbanking'>('upi');
   
   // UPI State
-  const defaultUpiId = '8956664295@okaxis';
+  const defaultUpiId = settings.upiId || 'vishwajit00@ybl';
   const [copiedUpi, setCopiedUpi] = useState(false);
   const [utrNumber, setUtrNumber] = useState('');
   const [showUtrInput, setShowUtrInput] = useState(false);
@@ -71,7 +73,7 @@ export const RazorpayModal: React.FC<RazorpayModalProps> = ({
   const [timeLeft, setTimeLeft] = useState(599); // 10 minutes timer
 
   // Standard UPI URI for Bharat UPI / GPay / PhonePe / Paytm / BHIM
-  const upiPayee = 'Vishvjeet Computer';
+  const upiPayee = settings.upiPayeeName || 'Vishvjeet Computer';
   const upiIntentUri = `upi://pay?pa=${defaultUpiId}&pn=${encodeURIComponent(upiPayee)}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Order ${orderNumber}`)}`;
 
   // Generate QR Code on canvas
