@@ -52,7 +52,7 @@ export const Header: React.FC<HeaderProps> = ({
   const { user, isAuthenticated, isAdmin, isOwner, role, logout } = useAuth();
   const { itemCount } = useCart();
   const { products, wishlist, currentPincode, setCurrentPincode, settings } = useStore();
-  const { isInstalled, isIOS, isInAppBrowser, install } = usePWAInstall();
+  const { isInstalled, isIOS, isInAppBrowser, isInIframe, install } = usePWAInstall();
 
   const [installHint, setInstallHint] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -157,13 +157,22 @@ export const Header: React.FC<HeaderProps> = ({
                   onClick={async () => {
                     const res = await install();
                     if (res === 'unavailable') {
-                      const msg = isInAppBrowser
-                        ? 'Open link in Chrome → tap ⋮ → Install app'
+                      const msg = isInIframe
+                        ? language === 'mr'
+                          ? 'Preview मध्ये थेट install होत नाही. Vercel लिंक Chrome मध्ये उघडा आणि Install दाबा.'
+                          : 'Open the live Vercel URL directly in Android Chrome to install.'
+                        : isInAppBrowser
+                        ? language === 'mr'
+                          ? 'वर उजवीकडे ⋮ → "Open in Chrome" करा आणि मग Install दाबा.'
+                          : 'Tap ⋮ → "Open in Chrome" first, then tap Install.'
                         : isIOS
-                        ? 'Tap Share → Add to Home Screen'
-                        : 'Chrome menu (⋮) → Install app';
+                        ? language === 'mr'
+                          ? 'Safari मध्ये Share बटण दाबा → "Add to Home Screen" निवडा.'
+                          : 'In Safari, tap Share → "Add to Home Screen".'
+                        : language === 'mr'
+                        ? 'Chrome मध्ये वर उजवीकडे ⋮ → "Install app" किंवा "Add to Home screen" वर टॅप करा.'
+                        : 'Tap Chrome menu (⋮) → "Install app" or "Add to Home screen".';
                       setInstallHint(msg);
-                      setTimeout(() => setInstallHint(null), 5000);
                     }
                   }}
                   className="flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-[10px] transition-colors shadow-xs cursor-pointer"
@@ -173,14 +182,15 @@ export const Header: React.FC<HeaderProps> = ({
                   <span>Install</span>
                 </button>
                 {installHint && (
-                  <div className="absolute right-0 top-full mt-1.5 w-52 bg-slate-900 text-white text-[10px] font-medium px-2.5 py-1.5 rounded-lg shadow-xl border border-slate-700 z-50 flex items-center justify-between gap-2">
+                  <div className="fixed sm:absolute right-2 sm:right-0 top-10 sm:top-full sm:mt-1.5 w-64 bg-slate-900 text-white text-[11px] leading-snug font-medium px-3 py-2 rounded-xl shadow-2xl border border-emerald-400/50 z-50 flex items-start justify-between gap-2">
                     <span>{installHint}</span>
                     <button
                       type="button"
                       onClick={() => setInstallHint(null)}
-                      className="text-slate-400 hover:text-white shrink-0"
+                      className="text-slate-400 hover:text-white shrink-0 mt-0.5"
+                      aria-label="Close"
                     >
-                      <X className="w-3 h-3" />
+                      <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 )}

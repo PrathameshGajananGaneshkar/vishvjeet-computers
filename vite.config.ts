@@ -24,8 +24,13 @@ export default defineConfig(() => {
         manifest: false, // Use our rich public/manifest.json
         devOptions: {
           enabled: true,
+          type: 'module',
+          suppressWarnings: true,
         },
         workbox: {
+          skipWaiting: true,
+          clientsClaim: true,
+          cleanupOutdatedCaches: true,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,json}'],
           globIgnores: ['**/assets/aistudio/**'],
           navigateFallbackDenylist: [/^\/api\//, /^\/__\//],
