@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
 import { InfoPageType } from './InfoPagesModal';
 import { ProductCategory } from '../types';
 
@@ -37,6 +38,7 @@ export const Footer: React.FC<FooterProps> = ({
 }) => {
   const { settings } = useStore();
   const { language, t } = useLanguage();
+  const { isAdmin, isOwner } = useAuth();
 
   return (
     <footer className="bg-slate-950 text-slate-300 pt-10 sm:pt-12 pb-24 md:pb-8 border-t border-slate-800 text-xs mt-10 sm:mt-12">
@@ -283,10 +285,10 @@ export const Footer: React.FC<FooterProps> = ({
 
         <div className="flex items-center gap-3 text-slate-500">
           <span>Shop No. 4, Shivaji Complex, Chikhli, Buldhana (443201)</span>
-          {(onOpenOwner || onOpenAdmin || onOpenLogin) && (
+          {((isOwner || isAdmin) && onOpenOwner) || (isAdmin && onOpenAdmin) ? (
             <span className="hidden sm:inline text-slate-700">|</span>
-          )}
-          {onOpenOwner && (
+          ) : null}
+          {(isOwner || isAdmin) && onOpenOwner && (
             <button 
               onClick={onOpenOwner} 
               className="text-slate-500 hover:text-amber-400 transition-colors cursor-pointer"
@@ -295,21 +297,13 @@ export const Footer: React.FC<FooterProps> = ({
               👑 Owner Portal
             </button>
           )}
-          {onOpenAdmin && (
+          {isAdmin && onOpenAdmin && (
             <button 
               onClick={onOpenAdmin} 
               className="text-slate-500 hover:text-purple-400 transition-colors cursor-pointer"
               title="Super Admin Master Console"
             >
               ⚡ Admin Console
-            </button>
-          )}
-          {onOpenLogin && (
-            <button 
-              onClick={onOpenLogin} 
-              className="text-slate-500 hover:text-blue-400 transition-colors cursor-pointer"
-            >
-              🔑 Switch Role / Login
             </button>
           )}
         </div>

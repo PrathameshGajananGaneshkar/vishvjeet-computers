@@ -98,13 +98,16 @@ export const CustomerAccountModal: React.FC<CustomerAccountModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-extrabold text-white">{user.name}</h2>
-                <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                  user.role === 'admin' ? 'bg-purple-300 text-purple-950' :
-                  user.role === 'owner' ? 'bg-amber-300 text-amber-950' :
-                  'bg-blue-300 text-blue-950'
-                }`}>
-                  {user.role}
-                </span>
+                {isAdmin && (
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-purple-300 text-purple-950">
+                    Super Admin
+                  </span>
+                )}
+                {isOwner && (
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-300 text-amber-950">
+                    Store Owner
+                  </span>
+                )}
               </div>
               <div className="text-xs text-blue-200 mt-0.5">
                 {[

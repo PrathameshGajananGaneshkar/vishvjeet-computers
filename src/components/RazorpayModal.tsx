@@ -1,11 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   X, 
   ShieldCheck, 
   CheckCircle2, 
   AlertCircle, 
   CreditCard, 
-  QrCode, 
   Smartphone, 
   Building, 
   Copy, 
@@ -13,11 +12,9 @@ import {
   Clock, 
   Lock, 
   RefreshCw,
-  ExternalLink,
   ChevronRight,
   Sparkles
 } from 'lucide-react';
-import QRCode from 'qrcode';
 import { formatINR } from '../utils/formatters';
 import { useStore } from '../context/StoreContext';
 
@@ -51,7 +48,6 @@ export const RazorpayModal: React.FC<RazorpayModalProps> = ({
   const [copiedUpi, setCopiedUpi] = useState(false);
   const [utrNumber, setUtrNumber] = useState('');
   const [showUtrInput, setShowUtrInput] = useState(false);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // Card State
   const [cardNumber, setCardNumber] = useState('4532 8921 7384 1928');
@@ -75,33 +71,6 @@ export const RazorpayModal: React.FC<RazorpayModalProps> = ({
   // Standard UPI URI for Bharat UPI / GPay / PhonePe / Paytm / BHIM
   const upiPayee = settings.upiPayeeName || 'Vishvjeet Computer';
   const upiIntentUri = `upi://pay?pa=${defaultUpiId}&pn=${encodeURIComponent(upiPayee)}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Order ${orderNumber}`)}`;
-
-  // Generate QR Code on canvas
-  useEffect(() => {
-    if (!isOpen || selectedMethod !== 'upi') return;
-
-    const timer = setTimeout(() => {
-      if (canvasRef.current) {
-        QRCode.toCanvas(
-          canvasRef.current,
-          upiIntentUri,
-          {
-            width: 200,
-            margin: 1,
-            color: {
-              dark: '#0f172a',
-              light: '#ffffff',
-            },
-          },
-          (err) => {
-            if (err) console.error('Error generating UPI QR code:', err);
-          }
-        );
-      }
-    }, 50);
-
-    return () => clearTimeout(timer);
-  }, [isOpen, selectedMethod, upiIntentUri]);
 
   // Countdown timer
   useEffect(() => {
@@ -293,7 +262,7 @@ export const RazorpayModal: React.FC<RazorpayModalProps> = ({
                 <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
                   <Smartphone className="w-4 h-4" />
                 </div>
-                <span>UPI / QR Code</span>
+                <span>UPI Pay</span>
               </button>
 
               <button
@@ -331,7 +300,7 @@ export const RazorpayModal: React.FC<RazorpayModalProps> = ({
 
         {/* Tab Content */}
         <div className="p-5 overflow-y-auto max-h-[60vh] space-y-4">
-          {/* TAB 1: UPI & QR CODE */}
+          {/* TAB 1: DIRECT UPI PAY */}
           {selectedMethod === 'upi' && !cardOtpStep && !netBankingStep && (
             <div className="space-y-4">
               {/* Zero Transaction Fee Highlight Banner */}
@@ -345,23 +314,15 @@ export const RazorpayModal: React.FC<RazorpayModalProps> = ({
                 </span>
               </div>
 
-              {/* QR Code Container */}
-              <div className="bg-slate-50 border border-slate-200 rounded-3xl p-4 flex flex-col items-center text-center">
-                <div className="text-xs font-extrabold text-slate-900 mb-1">
-                  Scan to Pay with Any UPI App
+              {/* Exact Payable Amount Highlight */}
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between">
+                <div>
+                  <div className="text-xs font-extrabold text-slate-900">Pay Directly via Any UPI App</div>
+                  <div className="text-[11px] text-slate-500">Google Pay • PhonePe • Paytm • BHIM</div>
                 </div>
-                <div className="text-[11px] text-slate-500 mb-3">
-                  Google Pay • PhonePe • Paytm • BHIM • Cred • Amazon Pay
-                </div>
-
-                <div className="p-3 bg-white rounded-2xl shadow-md border border-slate-200 inline-block">
-                  <canvas ref={canvasRef} className="rounded-lg w-[190px] h-[190px] mx-auto"></canvas>
-                </div>
-
-                {/* Amount on QR */}
-                <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black shrink-0">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
-                  <span>Exact Amount: {formatINR(amount)}</span>
+                  <span>{formatINR(amount)}</span>
                 </div>
               </div>
 
@@ -472,7 +433,7 @@ export const RazorpayModal: React.FC<RazorpayModalProps> = ({
               {/* Instant Verification Button */}
               <button
                 type="button"
-                onClick={() => finalizePayment('UPI_QR', utrNumber ? `utr_${utrNumber}` : undefined)}
+                onClick={() => finalizePayment('UPI', utrNumber ? `utr_${utrNumber}` : undefined)}
                 disabled={isProcessing}
                 className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 active:scale-98 transition-all disabled:opacity-50"
               >

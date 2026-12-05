@@ -146,27 +146,22 @@ export async function resolveGoogleRedirectResult() {
 // --- ROLE & PROFILE MANAGEMENT (ADMIN / APP OWNER / USER) ---
 export const ADMIN_EMAIL = 'p.ganeshkar8788@gmail.com';
 export const OWNER_EMAIL = 'vishwajeetnanhai199@gmail.com';
-const ADMIN_PHONES = ['8788409279', '8956664295'];
-const OWNER_PHONES = ['9876543210'];
 
 export function inferStoreRoleFromVerifiedUser(
   fbUser: FirebaseUser,
   firestoreRole?: UserRole
 ): UserRole {
   const email = (fbUser.email || '').toLowerCase().trim();
-  const digits = (fbUser.phoneNumber || '').replace(/\D/g, '').slice(-10);
 
-  if ((fbUser.emailVerified && email === ADMIN_EMAIL) || ADMIN_PHONES.includes(digits)) {
+  // Super Admin is strictly restricted to ADMIN_EMAIL only
+  if (fbUser.emailVerified && email === ADMIN_EMAIL) {
     return 'admin';
   }
-  if (firestoreRole === 'admin') {
-    return 'admin';
-  }
-  if ((fbUser.emailVerified && email === OWNER_EMAIL) || OWNER_PHONES.includes(digits)) {
+  if (fbUser.emailVerified && email === OWNER_EMAIL) {
     return 'owner';
   }
-  if (firestoreRole && ['owner', 'customer'].includes(firestoreRole)) {
-    return firestoreRole;
+  if (firestoreRole === 'owner') {
+    return 'owner';
   }
   return 'customer';
 }

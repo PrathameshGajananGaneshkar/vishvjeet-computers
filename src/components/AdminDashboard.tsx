@@ -19,7 +19,6 @@ import {
   Download,
   Users,
   CreditCard,
-  QrCode,
   CheckCircle2,
   RotateCcw,
   Camera,
@@ -858,7 +857,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, onViewI
                         Payment Gateway & UPI Integration
                       </div>
                       <div className="text-[10px] text-slate-500">
-                        Instant customer settlement via UPI QR, GPay, PhonePe, Paytm & Cards
+                        Instant customer settlement via UPI, GPay, PhonePe, Paytm & Cards
                       </div>
                     </div>
                   </div>

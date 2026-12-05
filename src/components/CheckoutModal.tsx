@@ -10,7 +10,6 @@ import {
   ArrowRight, 
   ArrowLeft,
   Banknote,
-  QrCode,
   Smartphone
 } from 'lucide-react';
 
@@ -532,15 +531,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     <div className="flex-1">
                       <div className="font-extrabold text-xs text-slate-900 flex items-center justify-between">
                         <div className="flex items-center gap-1.5">
-                          <QrCode className="w-4 h-4 text-emerald-700" />
-                          <span>Direct UPI PG (0% Transaction Fee)</span>
+                          <Smartphone className="w-4 h-4 text-emerald-700" />
+                          <span>Direct UPI Pay (0% Transaction Fee)</span>
                         </div>
                         <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-300">
                           0% Fee • Direct Bank Transfer
                         </span>
                       </div>
                       <div className="text-[11px] text-slate-500 mt-1">
-                        Free Direct UPI: Scan QR with GPay, PhonePe, Paytm, or BHIM. 100% of amount goes directly to Vishvjeet Computer (89566 64295) with ZERO gateway cuts.
+                        Free Direct UPI: Pay directly with GPay, PhonePe, Paytm, or BHIM. 100% of amount goes directly to Vishvjeet Computer (89566 64295) with ZERO gateway cuts.
                       </div>
                     </div>
                   </label>
@@ -737,7 +736,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       {paymentMethod === 'cod' 
                         ? t('confirmOrder') 
                         : paymentMethod === 'upi'
-                        ? 'Proceed to Pay with UPI / QR'
+                        ? 'Proceed to Pay with UPI'
                         : 'Proceed to Pay Securely'}
                     </span>
                     <ArrowRight className="w-4 h-4" />

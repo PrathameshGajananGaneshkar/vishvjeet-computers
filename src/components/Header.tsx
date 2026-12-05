@@ -49,7 +49,7 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectProduct,
 }) => {
   const { language, setLanguage, t } = useLanguage();
-  const { user, isAuthenticated, isAdmin, isOwner, role, logout } = useAuth();
+  const { user, isAuthenticated, isAdmin, isOwner, logout } = useAuth();
   const { itemCount } = useCart();
   const { products, wishlist, currentPincode, setCurrentPincode, settings } = useStore();
   const { isInstalled, isIOS, isInAppBrowser, isInIframe, install } = usePWAInstall();
@@ -121,7 +121,8 @@ export const Header: React.FC<HeaderProps> = ({
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-[#2874f0] shadow-md select-none">
+    <>
+      <header className="sticky top-0 z-40 bg-[#2874f0] shadow-md select-none">
       {/* 1. Flipkart Top Sub-bar (Contact phone, Chikhli location, Language, App CTA - NO GMAIL) */}
       <div className="bg-[#1f5ec4] text-white/90 text-[10px] sm:text-[11px] py-1 px-2.5 sm:px-4 border-b border-blue-400/30">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
@@ -362,11 +363,6 @@ export const Header: React.FC<HeaderProps> = ({
                       👑 Store Owner (Image, Price & Payment)
                     </span>
                   )}
-                  {role === 'customer' && (
-                    <span className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-900">
-                      👤 Customer / User
-                    </span>
-                  )}
                 </div>
 
                 <button
@@ -589,10 +585,11 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         )}
       </div>
+      </header>
 
       {/* PIN Code Modal */}
       {showPincodeModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-[60]">
           <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
             <div className="flex justify-between items-center mb-4">
               <div className="flex items-center gap-2 text-blue-900 font-bold">
@@ -652,13 +649,19 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Menu Drawer (No Gmail in navbar!) */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex md:hidden">
-          <div className="w-4/5 max-w-xs bg-white h-full shadow-2xl flex flex-col p-4 overflow-y-auto">
-            <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+        <div
+          onClick={() => setMobileMenuOpen(false)}
+          className="fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-xs flex md:hidden"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-4/5 max-w-xs bg-white h-[100dvh] shadow-2xl flex flex-col p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] overflow-y-auto"
+          >
+            <div className="flex justify-between items-center pb-3 border-b border-slate-100 shrink-0">
               <div className="font-black text-[#2874f0] text-xl italic">
                 Vishvjeet <span className="text-yellow-500 font-bold">Plus ✦</span>
               </div>
-              <button onClick={() => setMobileMenuOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setMobileMenuOpen(false)} className="text-slate-400 hover:text-slate-600 p-1">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -685,17 +688,21 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
 
             {/* Store Contact: Phone ONLY (Gmail removed from navbar as requested!) */}
-            <div className="pt-4 border-t border-slate-100 space-y-2 mt-auto">
-              <div className="p-3 bg-slate-50 rounded-xl space-y-1 text-xs">
-                <div className="font-bold text-[11px] uppercase text-slate-500">
-                  Chikhli Store Contact:
+            <div className="pt-4 mt-3 border-t border-slate-100 space-y-2.5 shrink-0">
+              <div className="p-3.5 bg-blue-50/70 border border-blue-100 rounded-xl space-y-1.5 text-xs">
+                <div className="font-extrabold text-[11px] uppercase tracking-wide text-slate-500">
+                  Chikhli Store Contact
                 </div>
-                <div className="flex items-center gap-1.5 text-blue-900 font-bold">
-                  <Phone className="w-3.5 h-3.5 text-[#2874f0]" />
-                  <a href={`tel:${settings.phone.replace(/\s+/g, '')}`}>{settings.phone}</a>
-                </div>
-                <div className="text-[11px] text-slate-500">
-                  Shop No. 4, Shivaji Complex, Chikhli
+                <a
+                  href={`tel:${settings.phone.replace(/\s+/g, '')}`}
+                  className="flex items-center gap-2 text-blue-900 font-extrabold text-sm hover:text-[#2874f0]"
+                >
+                  <Phone className="w-4 h-4 text-[#2874f0] shrink-0" />
+                  <span>{settings.phone}</span>
+                </a>
+                <div className="flex items-start gap-1.5 text-[11px] text-slate-600 leading-snug">
+                  <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                  <span>Shop No. 4, Shivaji Complex, Chikhli</span>
                 </div>
               </div>
 
@@ -705,7 +712,7 @@ export const Header: React.FC<HeaderProps> = ({
                     setMobileMenuOpen(false);
                     onOpenOwner();
                   }}
-                  className="w-full py-2 text-center text-xs font-bold text-amber-900 bg-amber-100 border border-amber-200 rounded-xl flex items-center justify-center gap-1.5"
+                  className="w-full py-2.5 text-center text-xs font-bold text-amber-900 bg-amber-100 border border-amber-200 rounded-xl flex items-center justify-center gap-1.5"
                 >
                   <Crown className="w-3.5 h-3.5 text-amber-700" />
                   <span>Owner Control (Images, Price & Payment)</span>
@@ -718,7 +725,7 @@ export const Header: React.FC<HeaderProps> = ({
                     setMobileMenuOpen(false);
                     onOpenAdmin();
                   }}
-                  className="w-full py-2 text-center text-xs font-bold text-purple-900 bg-purple-100 border border-purple-200 rounded-xl flex items-center justify-center gap-1.5"
+                  className="w-full py-2.5 text-center text-xs font-bold text-purple-900 bg-purple-100 border border-purple-200 rounded-xl flex items-center justify-center gap-1.5"
                 >
                   <ShieldCheck className="w-3.5 h-3.5 text-purple-700" />
                   <span>Admin Master Console (All Control)</span>
@@ -728,6 +735,6 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 };

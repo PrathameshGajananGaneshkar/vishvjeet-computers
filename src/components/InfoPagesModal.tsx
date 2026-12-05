@@ -206,7 +206,7 @@ export const InfoPagesModal: React.FC<InfoPagesModalProps> = ({
                 <li><strong>Buldhana District:</strong> 1 to 2 business days.</li>
                 <li><strong>Across Maharashtra:</strong> 2 to 4 business days via Express Couriers.</li>
                 <li><strong>Free Shipping:</strong> Automatically applied on all orders above ₹1,500.</li>
-                <li><strong>Store Pickup:</strong> Free self-pickup available immediately during shop hours (9:30 AM - 8:30 PM).</li>
+                <li><strong>Store Pickup:</strong> Free self-pickup available anytime (Monday – Sunday, Open 24 Hours).</li>
               </ul>
             </div>
           )}

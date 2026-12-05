@@ -3,7 +3,6 @@ import {
   X, 
   Image as ImageIcon, 
   CreditCard, 
-  QrCode, 
   Save, 
   Plus, 
   Trash2, 
@@ -62,7 +61,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onClose }) => {
     enableCod: settings.enableCod ?? true,
     razorpayKeyId: settings.razorpayKeyId || '',
     isRazorpayTestMode: settings.isRazorpayTestMode ?? true,
-    qrCodeUrl: settings.qrCodeUrl || 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=upi://pay?pa=vishwajit00@ybl&pn=Vishvjeet%20Computer&cu=INR',
+    qrCodeUrl: '',
     bankAccountName: settings.bankAccountName || 'Vishvjeet Computer Chikhli',
     bankAccountNumber: settings.bankAccountNumber || '392810485910',
     bankIfsc: settings.bankIfsc || 'SBIN0000348',
@@ -873,24 +872,6 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onClose }) => {
                       placeholder="e.g. Vishvjeet Computer"
                       className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-blue-600"
                     />
-                  </div>
-                </div>
-
-                {/* QR Code Preview */}
-                <div className="p-3 bg-white rounded-xl border border-blue-200 flex items-center gap-4">
-                  <img
-                    src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=${paymentForm.upiId}&pn=${encodeURIComponent(paymentForm.upiPayeeName)}&cu=INR`}
-                    alt="UPI QR Code"
-                    className="w-16 h-16 object-contain rounded-lg border border-slate-200 p-1"
-                  />
-                  <div>
-                    <span className="font-bold text-slate-900 block">Dynamic UPI QR Code Generated</span>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
-                      Customer can scan this QR code with any UPI app for instant payments.
-                    </p>
-                    <span className="text-[10px] font-mono text-blue-700 font-bold block mt-1">
-                      upi://pay?pa={paymentForm.upiId}&pn={paymentForm.upiPayeeName}
-                    </span>
                   </div>
                 </div>
               </div>

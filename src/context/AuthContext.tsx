@@ -8,6 +8,7 @@ import {
   syncFirebaseUserProfile,
   updateFirestoreUserProfile,
   resolveGoogleRedirectResult,
+  ADMIN_EMAIL,
 } from '../firebase';
 
 interface AuthContextType {
@@ -172,10 +173,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   const isAuthenticated = Boolean(firebaseUser && user);
-  const role: UserRole = user?.role || 'customer';
-  const isAdmin = isAuthenticated && role === 'admin';
-  const isOwner = isAuthenticated && role === 'owner';
-  const isCustomer = isAuthenticated && role === 'customer';
+  const verifiedEmail = firebaseUser?.emailVerified
+    ? (firebaseUser.email || '').toLowerCase().trim()
+    : '';
+  const isAdmin = isAuthenticated && verifiedEmail === ADMIN_EMAIL;
+  const isOwner = isAuthenticated && !isAdmin && user?.role === 'owner';
+  const isCustomer = isAuthenticated && !isAdmin && !isOwner;
+  const role: UserRole = isAdmin ? 'admin' : isOwner ? 'owner' : 'customer';
 
   return (
     <AuthContext.Provider

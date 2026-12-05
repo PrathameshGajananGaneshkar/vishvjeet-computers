@@ -117,18 +117,28 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           !parsed.upiId || parsed.upiId === '8956664295@okaxis'
             ? 'vishwajit00@ybl'
             : parsed.upiId;
-        const resolvedQr =
-          !parsed.qrCodeUrl || String(parsed.qrCodeUrl).includes('8956664295@okaxis')
-            ? `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=upi://pay?pa=${resolvedUpiId}&pn=Vishvjeet%20Computer&cu=INR`
-            : parsed.qrCodeUrl;
-        // Ensure client's official contact & UPI information is updated even if old settings were cached
+        const resolvedOpeningHours =
+          !parsed.openingHours ||
+          String(parsed.openingHours).includes('Sunday Closed') ||
+          String(parsed.openingHours).includes('Monday – Saturday')
+            ? 'Monday – Sunday: Open 24 Hours'
+            : parsed.openingHours;
+        const resolvedOpeningHoursMr =
+          !parsed.openingHoursMr ||
+          String(parsed.openingHoursMr).includes('रविवार बंद') ||
+          String(parsed.openingHoursMr).includes('सोमवार ते शनिवार')
+            ? 'सोमवार ते रविवार: २४ तास सुरू'
+            : parsed.openingHoursMr;
+        // Ensure client's official contact, timings & UPI information is updated even if old settings were cached
         return {
           ...parsed,
           phone: '+91 89566 64295',
           whatsapp: '+918956664295',
           email: 'vishwajeetnanhai199@gmail.com',
+          openingHours: resolvedOpeningHours,
+          openingHoursMr: resolvedOpeningHoursMr,
           upiId: resolvedUpiId,
-          qrCodeUrl: resolvedQr,
+          qrCodeUrl: '',
         };
       } catch {
         return initialStoreSettings;
@@ -207,18 +217,28 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           !cloudSettings.upiId || cloudSettings.upiId === '8956664295@okaxis'
             ? 'vishwajit00@ybl'
             : cloudSettings.upiId;
-        const nextQr =
-          !cloudSettings.qrCodeUrl || String(cloudSettings.qrCodeUrl).includes('8956664295@okaxis')
-            ? `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=upi://pay?pa=${nextUpiId}&pn=Vishvjeet%20Computer&cu=INR`
-            : cloudSettings.qrCodeUrl;
+        const nextOpeningHours =
+          !cloudSettings.openingHours ||
+          String(cloudSettings.openingHours).includes('Sunday Closed') ||
+          String(cloudSettings.openingHours).includes('Monday – Saturday')
+            ? 'Monday – Sunday: Open 24 Hours'
+            : cloudSettings.openingHours;
+        const nextOpeningHoursMr =
+          !cloudSettings.openingHoursMr ||
+          String(cloudSettings.openingHoursMr).includes('रविवार बंद') ||
+          String(cloudSettings.openingHoursMr).includes('सोमवार ते शनिवार')
+            ? 'सोमवार ते रविवार: २४ तास सुरू'
+            : cloudSettings.openingHoursMr;
         return {
           ...prev,
           ...cloudSettings,
           phone: cloudSettings.phone || '+91 89566 64295',
           whatsapp: cloudSettings.whatsapp || '+918956664295',
           email: cloudSettings.email || 'vishwajeetnanhai199@gmail.com',
+          openingHours: nextOpeningHours,
+          openingHoursMr: nextOpeningHoursMr,
           upiId: nextUpiId,
-          qrCodeUrl: nextQr,
+          qrCodeUrl: '',
         };
       });
       if (Array.isArray(cloudSettings.deletedProductIds)) {
